@@ -1,0 +1,38 @@
+{
+  "name": "devops-automation-mcp",
+  "version": "1.0.0",
+  "description": "A generic DevOps automation MCP server for infrastructure provisioning, monitoring, incident response, and operational tasks",
+  "main": "build/index.js",
+  "type": "module",
+  "bin": {
+    "devops-mcp": "./build/index.js"
+  },
+  "scripts": {
+    "build": "tsc && chmod +x build/index.js",
+    "dev": "tsc --watch",
+    "prepare": "npm run build",
+    "start": "node build/index.js"
+  },
+  "keywords": [
+    "mcp",
+    "devops",
+    "automation",
+    "infrastructure",
+    "monitoring",
+    "sre",
+    "incident-response",
+    "cloud"
+  ],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.5.0",
+    "axios": "^1.6.0",
+    "yaml": "^2.3.4",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.3"
+  }
+}

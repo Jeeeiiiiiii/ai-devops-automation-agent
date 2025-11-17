@@ -1,0 +1,39 @@
+{
+  "mcpServers": {
+    "devops-automation-prod": {
+      "command": "node",
+      "args": [
+        "/opt/devops-mcp/build/index.js"
+      ],
+      "env": {
+        "AWS_ACCESS_KEY_ID": "AKIA...",
+        "AWS_SECRET_ACCESS_KEY": "...",
+        "AWS_REGION": "us-east-1",
+        "GCP_PROJECT_ID": "your-production-project",
+        "GCP_CREDENTIALS_PATH": "/etc/devops-mcp/gcp-credentials.json",
+        "KUBECONFIG": "/etc/devops-mcp/kubeconfig-production",
+        "PROMETHEUS_URL": "https://prometheus.prod.yourcompany.com",
+        "GRAFANA_URL": "https://grafana.prod.yourcompany.com",
+        "GRAFANA_API_KEY": "...",
+        "DATADOG_API_KEY": "...",
+        "DATADOG_APP_KEY": "...",
+        "DATADOG_SITE": "datadoghq.com",
+        "ELASTICSEARCH_URL": "https://elasticsearch.prod.yourcompany.com:9200",
+        "ELASTICSEARCH_USERNAME": "mcp-server",
+        "ELASTICSEARCH_PASSWORD": "...",
+        "LOKI_URL": "https://loki.prod.yourcompany.com:3100",
+        "GITHUB_TOKEN": "...",
+        "GITLAB_TOKEN": "...",
+        "PAGERDUTY_API_KEY": "...",
+        "OPSGENIE_API_KEY": "...",
+        "TF_WORKSPACE_DIR": "/etc/devops-mcp/terraform",
+        "ENABLE_INFRASTRUCTURE": "true",
+        "ENABLE_MONITORING": "true",
+        "ENABLE_INCIDENT_RESPONSE": "true",
+        "ENABLE_LOG_ANALYSIS": "true",
+        "ENABLE_CICD": "true",
+        "ENABLE_DANGEROUS_OPS": "true"
+      }
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "devops-automation": {
+      "command": "node",
+      "args": [
+        "/absolute/path/to/ai-devops-automation-agent/build/index.js"
+      ],
+      "env": {
+        "AWS_ACCESS_KEY_ID": "your_aws_key",
+        "AWS_SECRET_ACCESS_KEY": "your_aws_secret",
+        "AWS_REGION": "us-east-1",
+        "KUBECONFIG": "/Users/yourname/.kube/config",
+        "PROMETHEUS_URL": "http://prometheus.yourcompany.com:9090",
+        "DATADOG_API_KEY": "your_datadog_api_key",
+        "DATADOG_APP_KEY": "your_datadog_app_key",
+        "ELASTICSEARCH_URL": "http://elasticsearch.yourcompany.com:9200",
+        "GITHUB_TOKEN": "ghp_your_github_token",
+        "ENABLE_INFRASTRUCTURE": "true",
+        "ENABLE_MONITORING": "true",
+        "ENABLE_INCIDENT_RESPONSE": "true",
+        "ENABLE_LOG_ANALYSIS": "true",
+        "ENABLE_CICD": "true",
+        "ENABLE_DANGEROUS_OPS": "false"
+      }
+    }
+  }
+}
