@@ -1,5 +1,5 @@
 /**
- * Utility functions for command execution and operations
+ * Utility functions for command execution
  */
 
 import { exec } from 'child_process';
@@ -38,11 +38,12 @@ export async function executeCommand(
 }
 
 /**
- * Check if a command is available in the system
+ * Check if a command is available in the system (cross-platform)
  */
 export async function isCommandAvailable(command: string): Promise<boolean> {
   try {
-    const result = await executeCommand(`which ${command}`);
+    const checkCmd = process.platform === 'win32' ? `where ${command}` : `which ${command}`;
+    const result = await executeCommand(checkCmd);
     return result.success;
   } catch {
     return false;
@@ -53,38 +54,15 @@ export async function isCommandAvailable(command: string): Promise<boolean> {
  * Format error messages for user display
  */
 export function formatError(error: any): string {
-  if (typeof error === 'string') {
-    return error;
-  }
-  if (error.message) {
-    return error.message;
-  }
+  if (typeof error === 'string') return error;
+  if (error.response?.data?.message) return error.response.data.message;
+  if (error.message) return error.message;
   return JSON.stringify(error);
-}
-
-/**
- * Parse YAML safely
- */
-export function parseYAML(content: string): any {
-  try {
-    const yaml = require('yaml');
-    return yaml.parse(content);
-  } catch (error) {
-    throw new Error(`Failed to parse YAML: ${formatError(error)}`);
-  }
 }
 
 /**
  * Sanitize command arguments to prevent injection
  */
 export function sanitizeArg(arg: string): string {
-  // Remove potentially dangerous characters
   return arg.replace(/[;&|`$()]/g, '');
-}
-
-/**
- * Generate timestamp for logging
- */
-export function timestamp(): string {
-  return new Date().toISOString();
 }

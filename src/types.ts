@@ -1,86 +1,48 @@
 /**
- * Type definitions for the DevOps Automation MCP Server
+ * Type definitions for the Root Cause Correlation MCP Server
+ *
+ * Focused on: kubectl, Jenkins, Prometheus, Elasticsearch
+ * Tailored for: CoreMedia CMS on Azure AKS (12 clients x 4 environments)
  */
 
 export interface Config {
-  // Cloud providers
-  aws?: {
-    accessKeyId?: string;
-    secretAccessKey?: string;
-    region?: string;
-  };
-  gcp?: {
-    projectId?: string;
-    credentialsPath?: string;
-  };
-  azure?: {
-    subscriptionId?: string;
-    tenantId?: string;
-    clientId?: string;
-    clientSecret?: string;
-  };
-
-  // Kubernetes
+  // Kubernetes (Azure AKS)
   kubeconfig?: string;
 
-  // Monitoring
+  // Monitoring (Prometheus via kube-prometheus-stack)
   prometheus?: {
     url: string;
   };
-  grafana?: {
-    url: string;
-    apiKey?: string;
-  };
-  datadog?: {
-    apiKey?: string;
-    appKey?: string;
-    site?: string;
-  };
 
-  // Logging
+  // Logging (Elasticsearch via ECK)
   elasticsearch?: {
     url: string;
     username?: string;
     password?: string;
   };
-  loki?: {
-    url: string;
-  };
 
-  // CI/CD
-  github?: {
-    token?: string;
-  };
-  gitlab?: {
-    token?: string;
-  };
+  // CI/CD (Jenkins)
   jenkins?: {
     url: string;
     user?: string;
     token?: string;
   };
 
-  // Incident Management
-  pagerduty?: {
-    apiKey?: string;
-  };
-  opsgenie?: {
-    apiKey?: string;
-  };
-
-  // Terraform
-  terraform?: {
-    workspaceDir?: string;
+  // Company-specific: CoreMedia client namespaces
+  coremedia?: {
+    clients: string[]; // e.g., ['cltl', 'ebl', 'elec', 'elx', 'hel', 'pvi', 'tr', 'bp', 'bar', 'cle', 'gvi', 'vde']
+    environments: string[]; // e.g., ['int', 'uat', 'prod', 'dr']
+    namespacePattern: string; // e.g., '{client}-coremedia'
+    jenkinsPathPattern: string; // e.g., 'cms/{client}/{env}/deploy'
   };
 
   // Feature flags
   features?: {
-    infrastructure?: boolean;
-    monitoring?: boolean;
-    incidentResponse?: boolean;
-    logAnalysis?: boolean;
-    cicd?: boolean;
-    dangerousOps?: boolean;
+    kubernetesQueries?: boolean;
+    prometheusQueries?: boolean;
+    elasticsearchQueries?: boolean;
+    jenkinsQueries?: boolean;
+    crossClientAnalysis?: boolean;
   };
 }
 
@@ -105,19 +67,40 @@ export interface LogQuery {
   end?: string;
 }
 
-export interface ResourceInfo {
-  id: string;
-  name: string;
-  type: string;
-  status: string;
-  metadata?: Record<string, any>;
+export interface ClientHealthStatus {
+  client: string;
+  environment: string;
+  namespace: string;
+  podsTotal: number;
+  podsHealthy: number;
+  podsUnhealthy: number;
+  unhealthyPods: Array<{
+    name: string;
+    status: string;
+    restarts: number;
+    reason?: string;
+  }>;
 }
 
-export interface IncidentInfo {
-  id: string;
-  title: string;
-  severity: string;
-  status: string;
-  createdAt: string;
-  description?: string;
+export interface DeploymentInfo {
+  client: string;
+  environment: string;
+  jobName: string;
+  buildNumber: number;
+  result: string;
+  timestamp: string;
+  duration: number;
+  imageTag?: string;
+}
+
+export interface CorrelationResult {
+  summary: string;
+  timeline: Array<{
+    timestamp: string;
+    source: string;
+    event: string;
+  }>;
+  affectedClients: string[];
+  possibleCauses: string[];
+  recommendedActions: string[];
 }

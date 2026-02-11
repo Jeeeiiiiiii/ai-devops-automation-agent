@@ -1,7 +1,7 @@
 {
-  "name": "devops-automation-mcp",
-  "version": "1.0.0",
-  "description": "A generic DevOps automation MCP server for infrastructure provisioning, monitoring, incident response, and operational tasks",
+  "name": "root-cause-correlation-mcp",
+  "version": "2.0.0",
+  "description": "A focused MCP server for root cause correlation across Kubernetes, Jenkins, Prometheus, and Elasticsearch — tailored for CoreMedia CMS on Azure AKS",
   "main": "build/index.js",
   "type": "module",
   "bin": {
@@ -15,13 +15,14 @@
   },
   "keywords": [
     "mcp",
-    "devops",
-    "automation",
-    "infrastructure",
-    "monitoring",
-    "sre",
-    "incident-response",
-    "cloud"
+    "root-cause-analysis",
+    "correlation",
+    "kubernetes",
+    "jenkins",
+    "prometheus",
+    "elasticsearch",
+    "coremedia",
+    "devops"
   ],
   "author": "",
   "license": "MIT",

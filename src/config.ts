@@ -1,5 +1,8 @@
 /**
- * Configuration loader for the DevOps Automation MCP Server
+ * Configuration loader for the Root Cause Correlation MCP Server
+ *
+ * Only loads credentials for: Kubernetes, Prometheus, Elasticsearch, Jenkins
+ * Plus company-specific CoreMedia client configuration
  */
 
 import { config as dotenvConfig } from 'dotenv';
@@ -8,70 +11,48 @@ import { Config } from './types.js';
 dotenvConfig();
 
 export function loadConfig(): Config {
+  // Parse comma-separated client list
+  const clientsRaw = process.env.COREMEDIA_CLIENTS || 'cltl,ebl,elec,elx,hel,pvi,tr,bp,bar,cle,gvi,vde';
+  const environmentsRaw = process.env.COREMEDIA_ENVIRONMENTS || 'int,uat,prod,dr';
+
   const config: Config = {
-    aws: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-      region: process.env.AWS_REGION || 'us-east-1',
-    },
-    gcp: {
-      projectId: process.env.GCP_PROJECT_ID,
-      credentialsPath: process.env.GCP_CREDENTIALS_PATH,
-    },
-    azure: {
-      subscriptionId: process.env.AZURE_SUBSCRIPTION_ID,
-      tenantId: process.env.AZURE_TENANT_ID,
-      clientId: process.env.AZURE_CLIENT_ID,
-      clientSecret: process.env.AZURE_CLIENT_SECRET,
-    },
+    // Kubernetes (Azure AKS)
     kubeconfig: process.env.KUBECONFIG,
+
+    // Monitoring (Prometheus)
     prometheus: {
       url: process.env.PROMETHEUS_URL || 'http://localhost:9090',
     },
-    grafana: {
-      url: process.env.GRAFANA_URL || 'http://localhost:3000',
-      apiKey: process.env.GRAFANA_API_KEY,
-    },
-    datadog: {
-      apiKey: process.env.DATADOG_API_KEY,
-      appKey: process.env.DATADOG_APP_KEY,
-      site: process.env.DATADOG_SITE || 'datadoghq.com',
-    },
+
+    // Logging (Elasticsearch via ECK)
     elasticsearch: {
       url: process.env.ELASTICSEARCH_URL || 'http://localhost:9200',
       username: process.env.ELASTICSEARCH_USERNAME,
       password: process.env.ELASTICSEARCH_PASSWORD,
     },
-    loki: {
-      url: process.env.LOKI_URL || 'http://localhost:3100',
-    },
-    github: {
-      token: process.env.GITHUB_TOKEN,
-    },
-    gitlab: {
-      token: process.env.GITLAB_TOKEN,
-    },
+
+    // CI/CD (Jenkins)
     jenkins: {
       url: process.env.JENKINS_URL || 'http://localhost:8080',
       user: process.env.JENKINS_USER,
       token: process.env.JENKINS_TOKEN,
     },
-    pagerduty: {
-      apiKey: process.env.PAGERDUTY_API_KEY,
+
+    // Company-specific: CoreMedia configuration
+    coremedia: {
+      clients: clientsRaw.split(',').map((c) => c.trim()),
+      environments: environmentsRaw.split(',').map((e) => e.trim()),
+      namespacePattern: process.env.COREMEDIA_NAMESPACE_PATTERN || '{client}-coremedia',
+      jenkinsPathPattern: process.env.COREMEDIA_JENKINS_PATH || 'cms/{client}/{env}/deploy',
     },
-    opsgenie: {
-      apiKey: process.env.OPSGENIE_API_KEY,
-    },
-    terraform: {
-      workspaceDir: process.env.TF_WORKSPACE_DIR,
-    },
+
+    // Feature flags — all read-only by default
     features: {
-      infrastructure: process.env.ENABLE_INFRASTRUCTURE !== 'false',
-      monitoring: process.env.ENABLE_MONITORING !== 'false',
-      incidentResponse: process.env.ENABLE_INCIDENT_RESPONSE !== 'false',
-      logAnalysis: process.env.ENABLE_LOG_ANALYSIS !== 'false',
-      cicd: process.env.ENABLE_CICD !== 'false',
-      dangerousOps: process.env.ENABLE_DANGEROUS_OPS === 'true',
+      kubernetesQueries: process.env.ENABLE_KUBERNETES !== 'false',
+      prometheusQueries: process.env.ENABLE_PROMETHEUS !== 'false',
+      elasticsearchQueries: process.env.ENABLE_ELASTICSEARCH !== 'false',
+      jenkinsQueries: process.env.ENABLE_JENKINS !== 'false',
+      crossClientAnalysis: process.env.ENABLE_CROSS_CLIENT !== 'false',
     },
   };
 
@@ -81,18 +62,41 @@ export function loadConfig(): Config {
 export function validateConfig(config: Config): string[] {
   const warnings: string[] = [];
 
-  // Check for common configurations
-  if (!config.aws?.accessKeyId && !config.gcp?.projectId && !config.azure?.subscriptionId) {
-    warnings.push('No cloud provider credentials configured');
+  if (!config.kubeconfig) {
+    warnings.push('KUBECONFIG not set — Kubernetes queries will use default context');
   }
 
-  if (config.features?.monitoring && !config.prometheus?.url && !config.datadog?.apiKey) {
-    warnings.push('Monitoring enabled but no monitoring service configured');
+  if (config.features?.prometheusQueries && config.prometheus?.url === 'http://localhost:9090') {
+    warnings.push('Prometheus URL is default (localhost:9090) — set PROMETHEUS_URL for your cluster');
   }
 
-  if (config.features?.logAnalysis && !config.elasticsearch?.url && !config.loki?.url) {
-    warnings.push('Log analysis enabled but no logging service configured');
+  if (config.features?.elasticsearchQueries && config.elasticsearch?.url === 'http://localhost:9200') {
+    warnings.push('Elasticsearch URL is default (localhost:9200) — set ELASTICSEARCH_URL for your cluster');
+  }
+
+  if (config.features?.jenkinsQueries && (!config.jenkins?.user || !config.jenkins?.token)) {
+    warnings.push('Jenkins credentials not configured — deploy history queries will fail');
+  }
+
+  if (!config.coremedia?.clients?.length) {
+    warnings.push('No CoreMedia clients configured — set COREMEDIA_CLIENTS');
   }
 
   return warnings;
+}
+
+/**
+ * Helper to resolve namespace for a given client
+ */
+export function getClientNamespace(config: Config, client: string): string {
+  const pattern = config.coremedia?.namespacePattern || '{client}-coremedia';
+  return pattern.replace('{client}', client);
+}
+
+/**
+ * Helper to resolve Jenkins job path for a given client/environment
+ */
+export function getJenkinsJobPath(config: Config, client: string, env: string): string {
+  const pattern = config.coremedia?.jenkinsPathPattern || 'cms/{client}/{env}/deploy';
+  return pattern.replace('{client}', client).replace('{env}', env);
 }
